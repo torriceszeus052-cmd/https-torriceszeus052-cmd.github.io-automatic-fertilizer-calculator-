@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fertilizer Calculator for Any Crop</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f9e9;
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    header {
+      background: linear-gradient(135deg, #4a6fa5, #2c5a3d);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 10px 10px 0 0;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      background-color: #4a6fa5;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 18px;
+      width: 100%;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2c5a3d;
+    }
+    .result {
+      margin-top: 30px;
+      padding: 20px;
+      background-color: #e8f4d7;
+      border-left: 5px solid #4a6fa5;
+      border-radius: 5px;
+      display: none;
+    }
+    .result h3 {
+      margin-top: 0;
+      color: #2c5a3d;
+    }
+    .step {
+      background: #fff;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .summary {
+      font-weight: bold;
+      font-size: 1.1em;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #d4e8c5;
+      border-radius: 5px;
+    }
+    .note {
+      font-size: 0.9em;
+      color: #666;
+      margin-top: 20px;
+      font-style: italic;
+    }
+    @media (max-width: 600px) {
+      .container {
+        margin: 10px;
+        padding: 15px;
+      }
+      h1 {
+        font-size: 2em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌾 Fertilizer Calculator for Any Crop</h1>
+      <p>Calculate exact fertilizer amounts (kg/ha) based on soil tests & crop needs</p>
+    </header>
+
+    <div class="form-group">
+      <label for="crop">Crop Type:</label>
+      <select id="crop">
+        <option value="wheat">Wheat</option>
+        <option value="rice">Rice</option>
+        <option value="maize">Maize</option>
+        <option value="cotton">Cotton</option>
+        <option value="soybean">Soybean</option>
+        <option value="custom">Custom (Enter manually)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="targetN">Target Nitrogen (N) Dose (kg/ha):</label>
+      <input type="number" id="targetN" placeholder="e.g., 120" min="0" step="1" value="120">
+    </div>
+
+    <div class="form-group">
+      <label for="targetP">Target Phosphorus (P₂O₅) Dose (kg/ha):</label>
+      <input type="number" id="targetP" placeholder="e.g., 60" min="0" step="1" value="60">
+    </div>
+
+    <div class="form-group">
+      <label for="targetK">Target Potassium (K₂O) Dose (kg/ha):</label>
+      <input type="number" id="targetK" placeholder="e.g., 40" min="0" step="1" value="40">
+    </div>
+
+    <div class="form-group">
+      <label for="soilN">Soil Test N (kg/ha):</label>
+      <input type="number" id="soilN" placeholder="e.g., 20" min="0" step="1" value="0">
+    </div>
+
+    <div class="form-group">
+      <label for="soilP">Soil Test P (kg/ha):</label>
+      <input type="number" id="soilP" placeholder="e.g., 15" min="0" step="1" value="0">
+    </div>
+
+    <div class="form-group">
+      <label for="soilK">Soil Test K (kg/ha):</label>
+      <input type="number" id="soilK" placeholder="e.g., 10" min="0" step="1" value="0">
+    </div>
+
+    <div class="form-group">
+      <label for="ureaN">Urea Nutrient % (N):</label>
+      <input type="number" id="ureaN" placeholder="e.g., 46" min="0" step="0.1" value="46">
+    </div>
+
+    <div class="form-group">
+      <label for="dapN">DAP Nutrient % (N):</label>
+      <input type="number" id="dapN" placeholder="e.g., 18" min="0" step="0.1" value="18">
+    </div>
+
+    <div class="form-group">
+      <label for="dapP">DAP Nutrient % (P₂O₅):</label>
+      <input type="number" id="dapP" placeholder="e.g., 46" min="0" step="0.1" value="46">
+    </div>
+
+    <div class="form-group">
+      <label for="mopK">MOP Nutrient % (K₂O):</label>
+      <input type="number" id="mopK" placeholder="e.g., 60" min="0" step="0.1" value="60">
+    </div>
+
+    <button onclick="calculateFertilizer()">Calculate Fertilizer Requirements</button>
+
+    <div id="result" class="result">
+      <h3>✅ Fertilizer Requirements (per hectare)</h3>
+
+      <div class="step">
+        <strong>Step 1: Phosphorus from DAP</strong><br>
+        <span id="step1"></span>
+      </div>
+
+      <div class="step">
+        <strong>Step 2: Remaining Nitrogen from Urea</strong><br>
+        <span id="step2"></span>
+      </div>
+
+      <div class="step">
+        <strong>Step 3: Potassium from MOP</strong><br>
+        <span id="step3"></span>
+      </div>
+
+      <div class="summary">
+        <strong>Final Fertilizer Requirement:</strong><br>
+        ✅ Urea: <span id="finalUrea"></span> kg<br>
+        ✅ DAP: <span id="finalDAP"></span> kg<br>
+        ✅ MOP: <span id="finalMOP"></span> kg
+      </div>
+
+      <div class="note">
+        Note: This calculator assumes you’re using only Urea, DAP, and MOP. Adjust nutrient % if using different fertilizers.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function calculateFertilizer() {
+      // Get inputs
+      const targetN = parseFloat(document.getElementById('targetN').value) || 0;
+      const targetP = parseFloat(document.getElementById('targetP').value) || 0;
+      const targetK = parseFloat(document.getElementById('targetK').value) || 0;
+      
+      const soilN = parseFloat(document.getElementById('soilN').value) || 0;
+      const soilP = parseFloat(document.getElementById('soilP').value) || 0;
+      const soilK = parseFloat(document.getElementById('soilK').value) || 0;
+
+      const ureaN = parseFloat(document.getElementById('ureaN').value) || 46;
+      const dapN = parseFloat(document.getElementById('dapN').value) || 18;
+      const dapP = parseFloat(document.getElementById('dapP').value) || 46;
+      const mopK = parseFloat(document.getElementById('mopK').value) || 60;
+
+      // Adjust targets by subtracting soil test values
+      let adjustedN = Math.max(0, targetN - soilN);
+      let adjustedP = Math.max(0, targetP - soilP);
+      let adjustedK = Math.max(0, targetK - soilK);
+
+      // Step 1: Calculate DAP needed for Phosphorus
+      let dapNeeded = adjustedP > 0 ? (adjustedP / dapP) * 100 : 0;
+      let nFromDAP = dapNeeded * (dapN / 100);
+
+      // Step 2: Calculate Urea needed for remaining Nitrogen
+      let remainingN = Math.max(0, adjustedN - nFromDAP);
+      let ureaNeeded = remainingN > 0 ? (remainingN / ureaN) * 100 : 0;
+
+      // Step 3: Calculate MOP needed for Potassium
+      let mopNeeded = adjustedK > 0 ? (adjustedK / mopK) * 100 : 0;
+
+      // Display results
+      document.getElementById('step1').textContent = 
+        `${adjustedP} kg P₂O₅ required → ${dapNeeded.toFixed(1)} kg DAP → provides ${nFromDAP.toFixed(1)} kg N`;
+
+      document.getElementById('step2').textContent = 
+        `Remaining N needed: ${remainingN.toFixed(1)} kg → ${ureaNeeded.toFixed(1)} kg Urea`;
+
+      document.getElementById('step3').textContent = 
+        `${adjustedK} kg K₂O required → ${mopNeeded.toFixed(1)} kg MOP`;
+
+      document.getElementById('finalUrea').textContent = ureaNeeded.toFixed(1);
+      document.getElementById('finalDAP').textContent = dapNeeded.toFixed(1);
+      document.getElementById('finalMOP').textContent = mopNeeded.toFixed(1);
+
+      // Show result section
+      document.getElementById('result').style.display = 'block';
+    }
+
+    // Optional: Update defaults based on crop selection
+    document.getElementById('crop').addEventListener('change', function() {
+      const crop = this.value;
+      if (crop === 'wheat') {
+        document.getElementById('targetN').value = 120;
+        document.getElementById('targetP').value = 60;
+        document.getElementById('targetK').value = 40;
+      } else if (crop === 'rice') {
+        document.getElementById('targetN').value = 150;
+        document.getElementById('targetP').value = 40;
+        document.getElementById('targetK').value = 60;
+      } else if (crop === 'maize') {
+        document.getElementById('targetN').value = 180;
+        document.getElementById('targetP').value = 50;
+        document.getElementById('targetK').value = 50;
+      } else if (crop === 'cotton') {
+        document.getElementById('targetN').value = 160;
+        document.getElementById('targetP').value = 40;
+        document.getElementById('targetK').value = 80;
+      } else if (crop === 'soybean') {
+        document.getElementById('targetN').value = 80;
+        document.getElementById('targetP').value = 30;
+        document.getElementById('targetK').value = 30;
+      }
+    });
+  </script>
+</body>
+</html>
